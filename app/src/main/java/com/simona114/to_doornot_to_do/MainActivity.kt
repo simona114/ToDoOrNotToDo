@@ -62,7 +62,7 @@ fun ToDoList() {
                 value = input,
                 onValueChange = { input = it },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text(text = "New task") }
+                label = { Text(text = "Task") }
             )
             Button(
                 onClick = {
