@@ -1,5 +1,6 @@
 package com.simona114.to_doornot_to_do
 
+import Task
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,6 +20,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,8 +44,10 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun ToDoList() {
-    var task by remember { mutableStateOf("") }
-    var tasks by remember { mutableStateOf(listOf<String>()) }
+    var input by remember { mutableStateOf("") }
+    val tasks = remember { mutableStateListOf<Task>() }
+    // Gives every new task a unique id
+    var nextTaskId by remember { mutableStateOf(0) }
     Column(
         Modifier
             .fillMaxSize()
@@ -55,15 +59,16 @@ fun ToDoList() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
-                value = task,
-                onValueChange = { task = it },
-                modifier = Modifier.weight(1f)
+                value = input,
+                onValueChange = { input = it },
+                modifier = Modifier.weight(1f),
+                placeholder = { Text(text = "New task") }
             )
             Button(
                 onClick = {
-                    if (task.isNotBlank()) {
-                        tasks = tasks + task.trim()
-                        task = ""
+                    if (input.isNotBlank()) {
+                        tasks.add(Task(id = nextTaskId++, title = input))
+                        input = ""
                     }
                 },
                 modifier = Modifier.padding(start = 8.dp)
@@ -73,7 +78,7 @@ fun ToDoList() {
         }
         LazyColumn(modifier = Modifier.fillMaxWidth()) {
             items(tasks) { currentTask ->
-                Text(text = currentTask, modifier = Modifier.padding(vertical = 8.dp))
+                Text(text = currentTask.title, modifier = Modifier.padding(vertical = 8.dp))
                 HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
             }
         }
